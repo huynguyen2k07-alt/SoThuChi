@@ -38,6 +38,10 @@ Vào mục **Releases** của repo này trên GitHub và tải một trong các 
 
 Khi chạy bản đã đóng gói, dữ liệu được lưu ở `~/.sothuchi/sothuchi.csv` trong thư mục người dùng (thư mục cài app thường không cho ghi). Khi chạy từ mã nguồn thì vẫn dùng `data/sothuchi.csv` như cũ.
 
+### Cài lên máy này (Ubuntu, không cần mật khẩu)
+
+`./cai-dat.sh` đóng gói lại từ mã nguồn rồi cài app vào menu ứng dụng và màn hình nền. Sửa code xong chạy lại lệnh này là app được cập nhật. Gỡ app: `./cai-dat.sh go` (dữ liệu vẫn giữ ở `~/.sothuchi`).
+
 ### Tự đóng gói
 
 Cần JDK 17 trở lên (có lệnh `jpackage`).
