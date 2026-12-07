@@ -27,16 +27,37 @@ Cần **JDK 8 trở lên** (khuyên dùng JDK 17 hoặc 21).
 
 Muốn quay về dữ liệu mẫu ban đầu thì xóa file `data/sothuchi.csv` rồi chạy lại.
 
-## Tải về và cài như app trên máy
+## Tải về và dùng ngay (máy tính và điện thoại)
 
-Vào mục **Releases** của repo này trên GitHub và tải một trong các file:
+Vào trang **[Releases](https://github.com/huynguyen2k07-alt/SoThuChi/releases/latest)** và tải file hợp với máy của bạn. Không cần cài Java hay công cụ gì thêm.
 
-| File | Dùng cho | Cách mở |
+| Máy | File | Cách dùng |
 |---|---|---|
-| `sothuchi_1.0.0_amd64.deb` | Ubuntu / Debian | Bấm đúp để cài, hoặc `sudo apt install ./sothuchi_1.0.0_amd64.deb`. Sau đó tìm **SoThuChi** trong menu ứng dụng. Gói đã có sẵn Java bên trong. |
-| `SoThuChi.jar` | Mọi hệ điều hành có Java 11+ | Bấm đúp, hoặc `java -jar SoThuChi.jar` |
+| **Windows** | `SoThuChi-1.0.0.exe` | Bấm đúp để cài, rồi mở **SoThuChi** ở menu Start hoặc màn hình nền. Nếu hiện *"Windows đã bảo vệ máy tính của bạn"* thì bấm **Thông tin bổ sung → Vẫn chạy** (app chưa mua chữ ký số). |
+| Windows, không muốn cài | `SoThuChi-1.0.0-windows-portable.zip` | Giải nén, mở `SoThuChi\SoThuChi.exe`. |
+| **Android** | `SoThuChi-1.0.0.apk` | Tải trên điện thoại rồi mở file. Khi được hỏi thì cho phép *Cài ứng dụng không rõ nguồn gốc*. |
+| **iPhone** / máy bất kỳ | Bản web | Mở **https://huynguyen2k07-alt.github.io/SoThuChi/** bằng Safari → nút Chia sẻ → **Thêm vào MH chính**. Sau lần mở đầu, không có mạng vẫn dùng được. |
+| Ubuntu / Debian | `sothuchi_1.0.0_amd64.deb` | `sudo apt install ./sothuchi_1.0.0_amd64.deb`, rồi tìm **SoThuChi** trong menu ứng dụng. |
+| Linux khác | `SoThuChi-1.0.0-linux.tar.gz` | Giải nén, chạy `SoThuChi/bin/SoThuChi`. |
+| Máy đã có Java 11+ | `SoThuChi.jar` | Bấm đúp, hoặc `java -jar SoThuChi.jar`. |
 
-Khi chạy bản đã đóng gói, dữ liệu được lưu ở `~/.sothuchi/sothuchi.csv` trong thư mục người dùng (thư mục cài app thường không cho ghi). Khi chạy từ mã nguồn thì vẫn dùng `data/sothuchi.csv` như cũ.
+Bản máy tính là app Java Swing trong `src/`. Bản điện thoại và bản web dùng chung thư mục `web/` (HTML, CSS, JavaScript, cùng màu sắc và chức năng với bản Java); bản Android chỉ là bản web được bọc thành app bằng [Capacitor](https://capacitorjs.com/).
+
+**Dữ liệu lưu riêng trên từng máy:**
+- Bản máy tính lưu ở `~/.sothuchi/sothuchi.csv` trong thư mục người dùng (thư mục cài app thường không cho ghi). Khi chạy từ mã nguồn thì vẫn dùng `data/sothuchi.csv`.
+- Điện thoại và bản web lưu trong bộ nhớ của app hoặc trình duyệt. Gỡ app Android hay xóa dữ liệu trình duyệt là mất dữ liệu.
+
+### Ra bản mới
+
+Đẩy một tag tên dạng `v<số phiên bản>` lên GitHub:
+
+```bash
+git tag v1.0.1 && git push origin v1.0.1
+```
+
+Workflow [`.github/workflows/phat-hanh.yml`](.github/workflows/phat-hanh.yml) sẽ tự build trên máy của GitHub (Windows, Ubuntu), đăng tất cả file lên Releases và cập nhật bản web. Theo dõi ở tab **Actions** của repo.
+
+File `mobile/debug.keystore` là khóa ký APK dùng chung cho mọi bản build, nhờ đó bản mới cài đè lên bản cũ mà không mất dữ liệu. Đây là khóa debug (mật khẩu `android`), chỉ phù hợp cho đồ án; muốn đưa lên CH Play thì phải tạo khóa riêng và giữ bí mật.
 
 ### Cài lên máy này (Ubuntu, không cần mật khẩu)
 
@@ -49,7 +70,10 @@ Cần JDK 17 trở lên (có lệnh `jpackage`).
 - **Linux:** `./dong-goi.sh` → tạo `dist/SoThuChi.jar`, `dist/sothuchi_1.0.0_amd64.deb` và thư mục app chạy ngay `dist/SoThuChi/bin/SoThuChi`.
 - **Windows:** bấm đúp `dong-goi.bat` → tạo `dist\SoThuChi.jar` và `dist\SoThuChi\SoThuChi.exe` (đã kèm Java). Muốn có bộ cài `.exe` thì cài thêm [WiX Toolset](https://wixtoolset.org/).
 
-`jpackage` chỉ tạo được gói cho hệ điều hành đang chạy: muốn có bản Windows thì phải chạy `dong-goi.bat` trên máy Windows.
+`jpackage` chỉ tạo được gói cho hệ điều hành đang chạy: muốn có bản Windows thì phải chạy `dong-goi.bat` trên máy Windows (hoặc để GitHub Actions build như ở trên).
+
+- **Bản web:** mở thẳng `web/index.html` trong trình duyệt, hoặc `python3 -m http.server -d web` rồi vào http://localhost:8000.
+- **Android:** cần Node.js 20+, JDK 21 và Android SDK, rồi chạy `sh mobile/build-apk.sh` → `dist/SoThuChi-1.0.0.apk`. Biểu tượng app được vẽ bằng `python3 mobile/tao-hinh.py`.
 
 ## Cấu trúc thư mục
 

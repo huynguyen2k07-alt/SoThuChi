@@ -8,7 +8,7 @@ set -e
 cd "$(dirname "$0")"
 
 TEN="SoThuChi"
-PHIEN_BAN="1.0.0"
+PHIEN_BAN="${PHIEN_BAN:-1.0.0}"   # CI truyền vào từ tên tag, ví dụ v1.2.0 -> 1.2.0
 
 echo "==> Biên dịch mã nguồn"
 rm -rf build dist

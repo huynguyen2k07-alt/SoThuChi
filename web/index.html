@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#5B8C5A">
+<meta name="description" content="Sổ Thu Chi Cá Nhân: ghi lại khoản thu, khoản chi, xem số dư và biểu đồ chi tiêu.">
+<title>Sổ Thu Chi</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sổ Thu Chi">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+
+  <header class="chao">
+    <div class="chao-chu">
+      <h1>Sổ Thu Chi</h1>
+      <p id="loiChao">Chào bạn!</p>
+    </div>
+    <span class="dang-xem" id="dangXem">Đang xem: Tất cả thời gian</span>
+  </header>
+
+  <section class="the-hang" aria-label="Tổng quan">
+    <div class="the the-thu">
+      <span class="the-icon" aria-hidden="true">+</span>
+      <div class="the-chu">
+        <span class="the-nhan">Tổng thu</span>
+        <b class="the-so" id="tongThu">0 đ</b>
+        <small class="the-ghi" id="ghiThu">Tất cả thời gian</small>
+      </div>
+    </div>
+    <div class="the the-chi">
+      <span class="the-icon" aria-hidden="true">−</span>
+      <div class="the-chu">
+        <span class="the-nhan">Tổng chi</span>
+        <b class="the-so" id="tongChi">0 đ</b>
+        <small class="the-ghi" id="ghiChi">Tất cả thời gian</small>
+      </div>
+    </div>
+    <div class="the the-du" id="theDu">
+      <span class="the-icon" aria-hidden="true">=</span>
+      <div class="the-chu">
+        <span class="the-nhan">Số dư</span>
+        <b class="the-so" id="soDu">0 đ</b>
+        <small class="the-ghi" id="ghiDu">Thu trừ chi</small>
+      </div>
+    </div>
+  </section>
+
+  <main class="than">
+
+    <section class="khung form-khung" id="formKhung" aria-labelledby="formTieuDe">
+      <div class="sheet-tay" aria-hidden="true"></div>
+      <div class="form-dau">
+        <h2 id="formTieuDe">Thêm giao dịch</h2>
+        <button type="button" class="nut-dong" id="btnDong" aria-label="Đóng">×</button>
+      </div>
+      <form id="form" novalidate autocomplete="off">
+        <div class="chon-loai" role="radiogroup" aria-label="Loại giao dịch">
+          <button type="button" class="chon" data-loai="Chi" role="radio" aria-checked="true">Khoản chi</button>
+          <button type="button" class="chon" data-loai="Thu" role="radio" aria-checked="false">Khoản thu</button>
+        </div>
+        <div class="hang-2">
+          <label class="o">
+            <span>Ngày</span>
+            <input id="ngay" type="date" required>
+          </label>
+          <label class="o">
+            <span>Số tiền (VNĐ)</span>
+            <input id="soTien" type="text" inputmode="numeric" placeholder="Ví dụ: 50.000">
+          </label>
+        </div>
+        <label class="o">
+          <span>Danh mục</span>
+          <select id="danhMuc"></select>
+        </label>
+        <label class="o">
+          <span>Mô tả</span>
+          <input id="moTa" type="text" maxlength="120" placeholder="Ví dụ: Cơm trưa" enterkeyhint="done">
+        </label>
+        <div class="nut-luoi">
+          <button type="submit" class="nut nut-xanh" id="btnThem">Thêm</button>
+          <button type="button" class="nut nut-lam" id="btnCapNhat">Cập nhật</button>
+          <button type="button" class="nut nut-cam" id="btnXoa">Xóa</button>
+          <button type="button" class="nut nut-xam" id="btnLamMoi">Làm mới</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="khung noi-dung" aria-label="Danh sách và thống kê">
+      <div class="hang-tren">
+        <div class="tab" role="tablist">
+          <button type="button" role="tab" id="tabDS" aria-selected="true" aria-controls="trangDS">Danh sách</button>
+          <button type="button" role="tab" id="tabTK" aria-selected="false" aria-controls="trangTK">Thống kê</button>
+        </div>
+        <span class="so-luong" id="soLuong">0 giao dịch</span>
+      </div>
+
+      <div class="loc">
+        <input id="timKiem" type="search" placeholder="Tìm mô tả, danh mục..." aria-label="Tìm theo mô tả hoặc danh mục" enterkeyhint="search">
+        <select id="locLoai" aria-label="Lọc theo loại">
+          <option value="">Tất cả loại</option>
+          <option value="Thu">Thu</option>
+          <option value="Chi">Chi</option>
+        </select>
+        <select id="locThang" aria-label="Lọc theo tháng"></select>
+      </div>
+
+      <div class="trang" id="trangDS" role="tabpanel" aria-labelledby="tabDS">
+        <div class="dong dong-dau" aria-hidden="true">
+          <span class="c-ma">Mã</span><span class="c-ngay">Ngày</span><span class="c-loai">Loại</span>
+          <span class="c-dm">Danh mục</span><span class="c-mt">Mô tả</span><span class="c-tien">Số tiền</span>
+        </div>
+        <ul class="ds" id="ds" aria-label="Các giao dịch"></ul>
+        <p class="trong" id="trongDS" hidden>Không có giao dịch nào khớp bộ lọc.</p>
+      </div>
+
+      <div class="trang" id="trangTK" role="tabpanel" aria-labelledby="tabTK" hidden>
+        <h3 class="bd-tieu-de">Tiền đã đi đâu?</h3>
+        <p class="bd-phu" id="bdPhu">Chi tiêu theo danh mục</p>
+        <div class="bd" id="bieuDo"></div>
+        <div class="bd-tong" id="bdTong"></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<button type="button" class="fab" id="fab" aria-label="Thêm giao dịch">+</button>
+<div class="man-mo" id="manMo" hidden></div>
+
+<div class="hop-thoai" id="hopThoai" hidden>
+  <div class="ht-khung" role="alertdialog" aria-modal="true" aria-labelledby="htTieuDe" aria-describedby="htNoiDung">
+    <h3 id="htTieuDe">Xác nhận xóa</h3>
+    <p id="htNoiDung">Bạn chắc chắn muốn xóa giao dịch này?</p>
+    <div class="ht-nut">
+      <button type="button" class="nut nut-xam" id="htKhong">Không</button>
+      <button type="button" class="nut nut-cam-dam" id="htCo">Có, xóa</button>
+    </div>
+  </div>
+</div>
+
+<div class="thong-bao" id="thongBao" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

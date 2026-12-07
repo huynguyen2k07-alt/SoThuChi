@@ -1,0 +1,190 @@
+# Phát hành Sổ Thu Chi: đẩy một tag dạng v1.2.3 lên GitHub là máy của GitHub tự build
+#   Windows: bộ cài .exe + bản zip chạy ngay (đã kèm Java)
+#   Linux:   gói .deb, bản .tar.gz chạy ngay, file .jar
+#   Android: file .apk
+#   Web:     đưa thư mục web/ lên GitHub Pages (dùng cho iPhone và mọi trình duyệt)
+# rồi gom tất cả vào trang Releases.
+#
+#   git tag v1.2.3 && git push origin v1.2.3
+name: Phát hành
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Ghi rõ bash để có pipefail: lệnh build lỗi thì bước đó báo lỗi dù đã nối qua "| tee"
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  windows:
+    name: Windows (.exe)
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Lấy số phiên bản từ tag
+        run: echo "PHIEN_BAN=$([[ $GITHUB_REF == refs/tags/v* ]] && echo "${GITHUB_REF_NAME#v}" || echo 1.0.0)" >> "$GITHUB_ENV"
+
+      - name: Biên dịch và tạo app chạy ngay
+        run: |
+          {
+            mkdir -p build/classes build/input dist
+            shopt -s globstar   # không dùng find: trên Windows dễ gọi nhầm find.exe của hệ thống
+            printf '%s\n' src/**/*.java > build/sources.txt
+            javac -encoding UTF-8 --release 11 -d build/classes @build/sources.txt
+            jar --create --file build/input/SoThuChi.jar --main-class sothuchi.Main -C build/classes .
+            jpackage --type app-image --name SoThuChi --app-version "$PHIEN_BAN" \
+              --input build/input --main-jar SoThuChi.jar --main-class sothuchi.Main \
+              --add-modules java.base,java.desktop,jdk.charsets \
+              --java-options "-Dfile.encoding=UTF-8" \
+              --description "So Thu Chi" --vendor "VKU" \
+              --icon packaging/sothuchi.ico --dest dist
+            cd dist && 7z a -tzip -bd "SoThuChi-$PHIEN_BAN-windows-portable.zip" SoThuChi > /dev/null
+          } 2>&1 | tee nhat-ky.txt
+
+      # Bộ cài cần WiX Toolset 3 (có sẵn trên windows-2022). WiX không đọc được chữ có dấu nên tên và mô tả để không dấu.
+      - name: Tạo bộ cài .exe
+        id: exe
+        continue-on-error: true
+        run: |
+          jpackage --type exe --app-image dist/SoThuChi --name SoThuChi --app-version "$PHIEN_BAN" \
+            --description "So Thu Chi - ghi chep thu chi ca nhan" --vendor "VKU" \
+            --win-menu --win-menu-group "So Thu Chi" --win-shortcut --win-dir-chooser --win-per-user-install \
+            --win-upgrade-uuid f7f9c8e7-876a-4f97-8147-338e6b6dfc5c --dest dist 2>&1 | tee -a nhat-ky.txt
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: |
+            dist/*.exe
+            dist/*.zip
+          if-no-files-found: error
+      - name: Ghi lỗi ra phần Annotations
+        if: failure() || steps.exe.outcome == 'failure'
+        run: |
+          [ -f nhat-ky.txt ] || exit 0
+          echo "::error title=Nhật ký build Windows::$(tail -n 40 nhat-ky.txt | tr -d '\r' | sed 's/%/%25/g' | awk 'BEGIN { ORS = "%0A" } { print }')"
+
+  linux:
+    name: Linux (.deb, .jar)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Lấy số phiên bản từ tag
+        run: echo "PHIEN_BAN=$([[ $GITHUB_REF == refs/tags/v* ]] && echo "${GITHUB_REF_NAME#v}" || echo 1.0.0)" >> "$GITHUB_ENV"
+      - name: Cài fakeroot (cần để tạo .deb)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq fakeroot
+      - name: Đóng gói
+        run: |
+          sh dong-goi.sh 2>&1 | tee nhat-ky.txt
+          tar -C dist -czf "dist/SoThuChi-$PHIEN_BAN-linux.tar.gz" SoThuChi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux
+          path: |
+            dist/*.deb
+            dist/*.jar
+            dist/*.tar.gz
+          if-no-files-found: error
+      - name: Ghi lỗi ra phần Annotations
+        if: failure()
+        run: |
+          [ -f nhat-ky.txt ] || exit 0
+          echo "::error title=Nhật ký build Linux::$(tail -n 40 nhat-ky.txt | sed 's/%/%25/g' | awk 'BEGIN { ORS = "%0A" } { print }')"
+
+  android:
+    name: Android (.apk)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Lấy số phiên bản từ tag
+        run: echo "PHIEN_BAN=$([[ $GITHUB_REF == refs/tags/v* ]] && echo "${GITHUB_REF_NAME#v}" || echo 1.0.0)" >> "$GITHUB_ENV"
+      - name: Build APK
+        run: sh mobile/build-apk.sh 2>&1 | tee nhat-ky.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: android
+          path: dist/*.apk
+          if-no-files-found: error
+      - name: Ghi lỗi ra phần Annotations
+        if: failure()
+        run: |
+          [ -f nhat-ky.txt ] || exit 0
+          echo "::error title=Nhật ký build Android::$(tail -n 40 nhat-ky.txt | sed 's/%/%25/g' | awk 'BEGIN { ORS = "%0A" } { print }')"
+
+  web:
+    name: Bản web (GitHub Pages)
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Đưa thư mục web/ lên nhánh gh-pages
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd web
+          # Đổi tên bộ nhớ đệm để máy người dùng tải bản mới
+          sed -i "s/sothuchi-web-1/sothuchi-web-${GITHUB_SHA::7}/" sw.js
+          touch .nojekyll
+          git init -q -b gh-pages
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Bản web ${GITHUB_REF_NAME} (${GITHUB_SHA::7})"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
+
+  release:
+    name: Đăng lên Releases
+    needs: [windows, linux, android]
+    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/') }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: files
+          merge-multiple: true
+      - run: ls -la files
+      - uses: softprops/action-gh-release@v3
+        with:
+          name: Sổ Thu Chi ${{ github.ref_name }}
+          files: files/*
+          body: |
+            ## Tải file nào?
+
+            | Máy của bạn | Tải file | Cách dùng |
+            |---|---|---|
+            | **Windows** | `SoThuChi-….exe` | Bấm đúp để cài, rồi mở **SoThuChi** ở menu Start hoặc màn hình nền. Không cần cài Java. |
+            | Windows, không muốn cài | `SoThuChi-…-windows-portable.zip` | Giải nén, mở `SoThuChi\SoThuChi.exe`. |
+            | **Android** | `SoThuChi-….apk` | Mở file trên điện thoại, cho phép *Cài ứng dụng không rõ nguồn gốc* khi được hỏi. |
+            | **iPhone** / máy bất kỳ | Bản web | Mở ${{ format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name) }} bằng Safari → nút Chia sẻ → **Thêm vào MH chính**. |
+            | Ubuntu / Debian | `sothuchi_…_amd64.deb` | `sudo apt install ./sothuchi_…_amd64.deb`, rồi tìm **SoThuChi** trong menu ứng dụng. |
+            | Linux khác | `SoThuChi-…-linux.tar.gz` | Giải nén, chạy `SoThuChi/bin/SoThuChi`. |
+            | Máy đã có Java 11+ | `SoThuChi.jar` | Bấm đúp hoặc `java -jar SoThuChi.jar`. |
+
+            **Lưu ý**
+            - Windows có thể báo *"Windows đã bảo vệ máy tính của bạn"* vì app chưa mua chữ ký số: bấm **Thông tin bổ sung → Vẫn chạy**.
+            - Dữ liệu lưu riêng trên từng máy (bản máy tính: thư mục `.sothuchi` trong thư mục người dùng; điện thoại và web: bộ nhớ của app/trình duyệt). Gỡ app Android là mất dữ liệu trên điện thoại.

@@ -1,0 +1,4 @@
+# Tạo ra khi chạy build-apk.sh, không cần lưu
+node_modules/
+www/
+android/

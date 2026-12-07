@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ghi đè styles.xml mặc định của Capacitor: thanh trạng thái màu xanh giống app thay vì xám/đen. -->
+<resources>
+
+    <color name="sothuchi_xanh">#5B8C5A</color>
+
+    <style name="AppTheme" parent="Theme.AppCompat.Light.DarkActionBar">
+        <item name="colorPrimary">@color/colorPrimary</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
+        <item name="colorAccent">@color/colorAccent</item>
+    </style>
+
+    <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:background">@null</item>
+        <!-- Android 15 trở lên: phần sau thanh trạng thái là nền cửa sổ -->
+        <item name="android:windowBackground">@color/sothuchi_xanh</item>
+        <!-- Android 14 trở xuống -->
+        <item name="android:statusBarColor">@color/sothuchi_xanh</item>
+    </style>
+
+    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+        <item name="android:background">@drawable/splash</item>
+    </style>
+</resources>

@@ -1,0 +1,9 @@
+{
+  "appId": "io.github.huynguyen2k07alt.sothuchi",
+  "appName": "Sổ Thu Chi",
+  "webDir": "www",
+  "backgroundColor": "#F5F2EA",
+  "android": {
+    "adjustMarginsForEdgeToEdge": "auto"
+  }
+}
