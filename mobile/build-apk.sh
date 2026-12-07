@@ -30,10 +30,23 @@ MA=$(echo "$PHIEN_BAN" | awk -F. '{ print $1 * 10000 + $2 * 100 + $3 }')
 sed -i -e "s/versionCode [0-9][0-9]*/versionCode $MA/" \
        -e "s/versionName \"[^\"]*\"/versionName \"$PHIEN_BAN\"/" android/app/build.gradle
 
-# Trên máy build của GitHub: ký bằng khóa cố định trong repo để bản mới cài đè được lên bản cũ
-if [ "$CI" = "true" ]; then
-    mkdir -p "$HOME/.android"
-    cp debug.keystore "$HOME/.android/debug.keystore"
+# Luôn ký bằng khóa cố định mobile/debug.keystore (không dùng khóa riêng của từng máy build)
+# để mọi bản APK có cùng chữ ký, bản mới cài đè lên bản cũ mà không mất dữ liệu.
+if ! grep -q "sothuchi-ky-apk" android/app/build.gradle; then
+    cat >> android/app/build.gradle <<'HET'
+
+// sothuchi-ky-apk: do mobile/build-apk.sh thêm vào
+android {
+    signingConfigs {
+        debug {
+            storeFile rootProject.file('../debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+    }
+}
+HET
 fi
 
 echo "==> Build file .apk"
